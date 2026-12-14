@@ -347,7 +347,8 @@ function licenseNote() {
 		h("a", { href: "https://github.com/isonya-tools/ro-buildfinder/blob/sim/LICENSE", target: "_blank", rel: "noopener" }, "LICENSE"),
 		" を参照。値段は公式ツールの取引履歴から集計しています。",
 		" Developed by ", h("a", { href: "https://x.com/isonya_ro", target: "_blank", rel: "noopener" }, "@isonya_ro"),
-		" ・ ", h("a", { href: "https://isonya-tools.web.app/", target: "_blank", rel: "noopener" }, "いそにゃツール集"));
+		" ・ ", h("a", { href: "https://isonya-tools.web.app/", target: "_blank", rel: "noopener" }, "いそにゃツール集"),
+		" ・ ", h("a", { href: "https://isonya-tools.web.app/privacy.html", target: "_blank", rel: "noopener" }, "プライバシーポリシー(アクセス解析)"));
 }
 
 function refreshAll() {
