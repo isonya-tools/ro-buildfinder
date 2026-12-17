@@ -84,7 +84,7 @@ export function DispData(petDataArray) {
 		petData = petDataArray[idx];
 		petId = petData[PET_DATA_INDEX_ID];
 		if (condition) {
-			var hit = petDataArray[idx][PET_DATA_INDEX_NAME].includes(condition);
+			var hit = (window.roNameHit || ((n, q) => n.includes(q)))(petDataArray[idx][PET_DATA_INDEX_NAME], condition);
 			var tmp = document.createElement("span");
 			CItemInfoManager.RebuildInfoTableSubCardDetail(tmp, petId, false);
 			hit = hit || tmp.textContent.includes(condition);
