@@ -92,11 +92,11 @@ export function FilterMelonFes2026MonsterDropEntries(entries, itemSearchText, ma
 
 	return entries.filter(function (entry) {
 
-		if (itemSearchText && !entry.items.some(function (itemName) { return itemName.includes(itemSearchText); })) {
+		if (itemSearchText && !entry.items.some(function (itemName) { return (window.roNameHit || ((n, q) => n.includes(q)))(itemName, itemSearchText); })) {
 			return false;
 		}
 
-		if (mapSearchText && !entry.mapNames.some(function (mapName) { return mapName.includes(mapSearchText); })) {
+		if (mapSearchText && !entry.mapNames.some(function (mapName) { return (window.roNameHit || ((n, q) => n.includes(q)))(mapName, mapSearchText); })) {
 			return false;
 		}
 
