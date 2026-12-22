@@ -1,7 +1,7 @@
 /**
  * RO BuildFinder 画面.
  * 目標設定（エンチャントを含む）、スキル、固定装備、除外装備、検索と結果一覧を受け持つ。
- * シミュ専用の設定はクッキー（bf_conf）に保存する（URL出力には入れない）。
+ * シミュ専用の設定は localStorage（bf_conf）に保存する（URL出力には入れない）。クッキーは約4KBを超えると黙って保存されないため（2026-12-23 変更。古いクッキーは読み込んで移す）。
  */
 import {
 	BF_REGIONS, regionItem, getRefine, getTrans, refineLabel, search, evalModel, skillTimes, nakedModel, modelFromScreen, attackSkillsOf,
@@ -49,7 +49,7 @@ function numInput(value, onChange, attrs = {}) {
 	return h("span", { class: "bf-numwrap" }, inp, clear);
 }
 
-// ---- 設定（クッキー） ----
+// ---- 設定（localStorage） ----
 const defaultConf = () => ({
 	targets: {},      // 指標キー -> 目標値
 	potentialOn: [],  // スキル欄でオンにした潜在解放・潜在覚醒のエンチャントID（そのまま検索の目標になる）
@@ -67,10 +67,15 @@ const defaultConf = () => ({
 });
 let conf = defaultConf();
 function loadConf() {
-	const m = document.cookie.match(new RegExp("(?:^|; )" + COOKIE + "=([^;]*)"));
-	if (!m) return;
+	let raw = null;
+	try { raw = localStorage.getItem(COOKIE); } catch { /* 保存領域が使えない */ }
+	if (raw == null) {
+		const m = document.cookie.match(new RegExp("(?:^|; )" + COOKIE + "=([^;]*)"));
+		if (!m) return;
+		try { raw = decodeURIComponent(m[1]); } catch { return; }
+	}
 	try {
-		const c = JSON.parse(decodeURIComponent(m[1]));
+		const c = JSON.parse(raw);
 		conf = { ...defaultConf(), ...c };
 		if (!conf.targets || Array.isArray(conf.targets)) conf.targets = {};
 		delete conf.cardRows; delete conf.world; delete conf.timeItems; delete conf.skillTargets;
@@ -84,7 +89,13 @@ function loadConf() {
 	} catch { /* 壊れていたら既定値 */ }
 }
 function saveConf() {
-	document.cookie = `${COOKIE}=${encodeURIComponent(JSON.stringify(conf))}; max-age=${60 * 60 * 24 * 365 * 5}; path=/; SameSite=Lax`;
+	const s = JSON.stringify(conf);
+	try {
+		localStorage.setItem(COOKIE, s);
+		document.cookie = `${COOKIE}=; max-age=0; path=/; SameSite=Lax`;
+	} catch {
+		document.cookie = `${COOKIE}=${encodeURIComponent(s)}; max-age=${60 * 60 * 24 * 365 * 5}; path=/; SameSite=Lax`;
+	}
 }
 
 // ---- 名前の一覧 ----
@@ -347,7 +358,7 @@ function licenseNote() {
 		h("a", { href: "https://github.com/isonya-tools/ro-buildfinder/blob/sim/LICENSE", target: "_blank", rel: "noopener" }, "LICENSE"),
 		" を参照。値段は公式ツールの取引履歴から集計しています。",
 		" Developed by ", h("a", { href: "https://x.com/isonya_ro", target: "_blank", rel: "noopener" }, "@isonya_ro"),
-		" ・ ", h("a", { href: "https://isonya-tools.web.app/", target: "_blank", rel: "noopener" }, "いそにゃツール集"),
+		" ・ ", h("a", { href: "https://isonya-tools.web.app/", target: "_blank", rel: "noopener" }, "いそにゃTools"),
 		" ・ ", h("a", { href: "https://isonya-tools.web.app/privacy.html", target: "_blank", rel: "noopener" }, "プライバシーポリシー(アクセス解析)"));
 }
 
