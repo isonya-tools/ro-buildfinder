@@ -29,6 +29,28 @@ export async function loadPrices() {
 				data.g[oid] = rows.map((r) => [r[0], ...r[1].slice(0, 4), ...Array(Math.max(0, 4 - r[1].length)).fill(null), r[2], r[3], r[4], r[1]]);
 			}
 		}
+		// 最新の値段: アイテムDBと同じ共通データ(index.json。巡回ツールが15分ごとに更新)から、アイテムごとの値段を今読んで上書きする。
+		// 読めなければ同梱のデータのまま。精錬値・カード別の値段(g)は同梱データ(毎日作り直し)を使う。
+		try {
+			const ctl = new AbortController();
+			const timer = setTimeout(() => ctl.abort(), 8000);
+			const live = await fetch("https://ro-priceboard-data.web.app/data/index.json", { signal: ctl.signal, cache: "no-cache" }).then((r) => (r.ok ? r.json() : null));
+			clearTimeout(timer);
+			if (live && Array.isArray(live.items)) {
+				data.items ||= {};
+				for (const x of live.items) {
+					const kind = x[2] === 0 ? "e" : x[2] === 1 ? "c" : null;
+					const s = x[4];   // Noatun の要約 [中央値, 素の中央値, 30日の取引数, 変化率, 最終取引日, 集計月数]。取引なしは 0
+					if (!kind || !Array.isArray(s) || !s[0]) continue;
+					// 件数: 直近1か月の窓なら30日の取引数。それより遡った窓は数えていないので、半年未満なら目安に入らない3件扱い(半年以上は月数で目安になる)
+					const months = s[5] || 12;   // 0 は「12か月より古い最後の1件」
+					data.items[String(x[0])] = { n: x[1], k: kind, p: [s[0], months <= 1 ? s[2] : months >= 12 ? 1 : 3, months] };
+				}
+				data.liveGen = live.gen;
+			}
+		} catch (e) {
+			console.warn("最新の値段を読めなかったので、同梱の値段を使います", e);
+		}
 		const byName = new Map();
 		for (const [oid, it] of Object.entries(data.items || {})) {
 			const base = it.k === "c" ? "c:" + cardNorm(it.n) : norm(it.n);
