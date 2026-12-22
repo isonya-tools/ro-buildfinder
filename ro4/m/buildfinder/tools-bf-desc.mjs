@@ -1,97 +1,85 @@
 // 検索結果のマウスオーバー説明 bf-desc.json を作る
-// e: エンチャント（カードID→説明。エンチャントDBの整理済みの説明 data.json の desc）
-// c: カード（カードID→説明。ro4/m/items_part*.json の公式説明を整形）
-// i: 装備（アイテムID→説明。エンチャントDBの xd、無ければ items_part*.json）
+// e: エンチャント（カードID→説明。エンチャントDBの整理済みの説明 data.json の desc、無ければアイテムDB）
+// c: カード（カードID→説明。アイテムDB ro_db.sqlite の公式説明を整形）
+// i: 装備（アイテムID→説明。エンチャントDBの xd、無ければアイテムDB）
 // どれにも無いものは画面側でらとりおの性能データから文章を作る
-// 使い方: node ro4/m/buildfinder/tools-bf-desc.mjs [エンチャントDBの data.json]
-import fs from "fs";
+// 今の bf-desc.json と文字の中身が同じものは、今の行分けのまま残す。公式側に見つからないものも今の内容を残す
+// 使い方: node ro4/m/buildfinder/tools-bf-desc.mjs <data.json> <xd.json> <ro_db.sqlite>
+import fs from "node:fs";
+import { DatabaseSync } from "node:sqlite";
 import { ItemObjNew } from "../../../engine/equip/item.dat.js";
 import { CardObjNew } from "../../../engine/equip/card.dat.js";
 import { CARD_KIND_ENCHANT } from "../../../engine/const/EnumCardKind.js";
 
-const here = new URL(".", import.meta.url).pathname;
-const src = process.argv[2] || "/mnt/project-files/enchant-db/v2/site/data.json";
-const D = JSON.parse(fs.readFileSync(src, "utf8"));
-const parts = JSON.parse(fs.readFileSync(here + "../items_manifest.json", "utf8")).parts;
-const A = parts.flatMap((p) => JSON.parse(fs.readFileSync(here + "../" + p, "utf8")));
+const file = new URL("bf-desc.json", import.meta.url);
+const D = JSON.parse(fs.readFileSync(process.argv[2], "utf8"));
+const XD = D.xd || JSON.parse(fs.readFileSync(process.argv[3], "utf8"));
+const rows = new DatabaseSync(process.argv[4], { readOnly: true }).prepare("SELECT id, name, desc FROM item WHERE desc IS NOT NULL AND desc <> '' ORDER BY id").all();
+const prev = JSON.parse(fs.readFileSync(file, "utf8"));
 
 // 表記の揺れを寄せる（空白・全角英数・スロット表記）
-const norm = (s) => String(s).normalize("NFKC").replace(/\[\d\]$/, "").replace(/\s+/g, "").replace(/[＜<>＞]/g, "");
-const isJa = (c) => c && /[^\x00-\x7f]/.test(c) && !/[／]/.test(c);
+const slotNorm = (s) => String(s).normalize("NFKC").replace(/\s+/g, "").replace(/[＜<>＞]/g, "");
+const norm = (s) => slotNorm(String(s).normalize("NFKC").trim().replace(/\[\d\]$/, ""));
+// 中身の比較用（空白・区切り線・見出し用の制御文字を除く）
+const bare = (s) => String(s).normalize("NFKC").replace(/[\s\x02\x03\x05―─§／/]/g, "");
 
-// 公式説明は改行が空白になっているので、日本語どうしの間の空白（折り返し）を詰める。
-// 「―――」で区切られた塊を1行にし、「系列 :」以降は性能欄（§ の後ろ）にする
-function fmtFlat(t) {
-	t = t.replace(/<[^>]*>/g, "").replace(/-{2,}カードセット効果-{2,}/g, "―――――").replace(/\s*・\s*/g, " ");
-	const secs = t.split(/\s*―{3,}\s*/).map((s) => s.trim()).filter(Boolean);
-	let spec = "";
-	const lines = [];
-	for (const s of secs) {
-		const m = s.match(/^(.*?)\s*(系列 : .*)$/s);
-		const body = m ? m[1] : s;
-		if (m) spec = m[2];
-		if (!body) continue;
-		let o = "";
-		for (let i = 0; i < body.length; i++) {
-			const c = body[i];
-			if (c === " " && (isJa(body[i - 1]) || body[i - 1] === "]") && (isJa(body[i + 1]) || body[i + 1] === "[")) continue;
-			o += c;
-		}
-		o = o.replace(/\s+/g, " ").replace(/ \+ /g, " +").replace(/ - (\d)/g, " -$1");
-		// 効果の値（数字・%）の後に続く次の効果・条件は改行する。「〜の時、追加で BaseLv」も改行
-		o = o.replace(/([\d%]) (?=[^\x00-\x7f,／]|\[|BaseLv)/g, "$1\n").replace(/([、で]) (?=BaseLv)/g, "$1\n");
-		lines.push(o);
-	}
-	// 最初の塊が数値を含まない文章なら、アイテムの紹介文として薄く出す
-	if (lines.length > 1 && !/[+\-%]|\d/.test(lines[0])) lines[0] = "\x05" + lines[0];
-	return lines.join("\n") + (spec ? "\n§\n" + spec : "");
+// エンチャントは今の内容が「精錬値1ごと：」のように整えた文なので、数値と「変動詠唱」の数が同じなら中身も同じとみなす
+const facts = (s) => (String(s).normalize("NFKC").match(/\d+(?:\.\d+)?|変動詠唱/g) || []).sort().join();
+
+/** DBの説明（1行1効果、「―――」区切り、§ の後ろが性能欄）→ 画面用。最初の塊が数値を含まない文章なら紹介文として薄く出す */
+function fmt(t) {
+	const [body, ...spec] = t.split(/\n?§\n?/);
+	const secs = body.split(/\n?―{3,}\n?/).map((s) => s.trim()).filter(Boolean)
+		.map((s) => s.replace(/ \+ /g, " +").replace(/ - (\d)/g, " -$1"));
+	if (secs.length > 1 && !/[+\-%]|\d/.test(secs[0])) secs[0] = secs[0].split("\n").map((l) => l.startsWith("\x05") ? l : "\x05" + l).join("\n");
+	return secs.join("\n") + (spec.length ? "\n§\n" + spec.join("\n").trim() : "");
 }
 
-const flatByName = new Map();
-for (const x of A) {
-	if (!x.description || x.description === "0") continue;
-	const k = norm(x.displayname);
-	if (!flatByName.has(k)) flatByName.set(k, x);
+const byName = new Map(), bySlot = new Map(), byId = new Map();
+for (const x of rows) {
+	byId.set(x.id, x);
+	if (!bySlot.has(slotNorm(x.name))) bySlot.set(slotNorm(x.name), x);
+	if (!byName.has(norm(x.name))) byName.set(norm(x.name), x);
 }
+const isCard = (x) => /系列\s*:\s*カード/.test(x.desc);
+const isEnch = (x) => /系列\s*:\s*エンチャント/.test(x.desc);
 const descByName = new Map(Object.entries(D.desc).map(([k, v]) => [norm(k), v]));
-const xdByName = new Map();
-for (const it of D.items) {
-	const t = D.xd[String(it.rid)];
-	if (!t) continue;
-	for (const n of [it.n, ...(it.v || [])]) if (!xdByName.has(norm(n))) xdByName.set(norm(n), t);
-}
-
-const out = { e: {}, c: {}, i: {}, o: { e: {}, c: {}, i: {} } }; // o: らとりおのID→公式ツールのID（ページへのリンク用）
 const idsByName = new Map(Object.entries(D.ids).map(([k, v]) => [norm(k), v]));
 const ridByName = new Map(D.items.filter((x) => x.rid).flatMap((x) => [x.n, ...(x.v || [])].map((n) => [norm(n), x.rid])));
-let ne = 0, nc = 0, ni = 0, ce = 0, cc = 0, ci = 0;
+
+const out = { e: {}, c: {}, i: {}, o: { e: {}, c: {}, i: {} } }; // o: らとりおのID→公式ツールのID（ページへのリンク用）
+const stat = { e: [0, 0, 0, 0], c: [0, 0, 0, 0], i: [0, 0, 0, 0] }; // 同じ・更新・新規・説明なし
+const log = [];
+function put(k, id, name, t, oid) {
+	const p = prev[k][id];
+	const link = oid ?? prev.o[k][id];
+	if (link) out.o[k][id] = link;
+	if (!t && !p) { stat[k][3]++; return; }
+	const same = p && (!t || bare(p) === bare(t) || (k === "e" && facts(p) === facts(t)));
+	out[k][id] = same ? p : t;
+	stat[k][same ? 0 : p ? 1 : 2]++;
+	if (!same) log.push(`${k} ${id} ${name}\n  前 ${JSON.stringify(p ?? "")}\n  後 ${JSON.stringify(t)}`);
+}
 for (const c of CardObjNew) {
-	if (!c || !c[0]) continue;
-	const id = c[0], name = c[2];
-	if (!name || name === "(カードなし)") continue;
+	if (!c || !c[0] || !c[2] || c[2] === "0" || c[2] === "(カードなし)") continue;
+	const id = c[0], k = norm(c[2]);
 	if (c[1] === CARD_KIND_ENCHANT) {
-		// エンチャント
-		ce++;
-		const oid = idsByName.get(norm(name));
-		if (oid) out.o.e[id] = oid;
-		const t = descByName.get(norm(name)) ?? (flatByName.get(norm(name)) && fmtFlat(flatByName.get(norm(name)).description));
-		if (t) { out.e[id] = t; ne++; }
-		continue;
+		const f = byName.get(k);
+		put("e", id, c[2], fmt(descByName.get(k) ?? (f && isEnch(f) ? f.desc : "")), idsByName.get(k));
+	} else {
+		let f = byId.get(prev.o.c[id]) ?? byName.get(k + "カード") ?? byName.get(k);
+		if (f && !isCard(f)) f = null;
+		put("c", id, c[2], f && fmt(f.desc), f?.id);
 	}
-	cc++;
-	const f = flatByName.get(norm(name) + "カード") || flatByName.get(norm(name));
-	if (f && f.is_card) { out.c[id] = fmtFlat(f.description); out.o.c[id] = f.id; nc++; }
 }
 for (const x of ItemObjNew) {
-	if (!x || !x[0] || !x[8] || /装備なし$/.test(x[8])) continue;
-	ci++;
+	if (!x || !x[0] || !x[8] || x[8] === "0" || /装備なし$/.test(x[8])) continue;
 	const k = norm(x[8]);
-	const fi = flatByName.get(k);
-	const oid = ridByName.get(k) ?? (fi && !fi.is_card && !fi.is_enchant ? fi.id : null);
-	if (oid) out.o.i[x[0]] = oid;
-	const t = xdByName.get(k) ?? (flatByName.get(k) && !flatByName.get(k).is_card ? fmtFlat(flatByName.get(k).description) : null);
-	if (t) { out.i[x[0]] = t; ni++; }
+	const oid = prev.o.i[x[0]] ?? ridByName.get(k);
+	let f = oid ? byId.get(oid) : bySlot.get(slotNorm(x[8])) ?? byName.get(k);
+	if (f && (isCard(f) || isEnch(f))) f = null;
+	put("i", x[0], x[8], fmt(XD[String(oid)] ?? f?.desc ?? ""), oid ?? f?.id);
 }
-fs.writeFileSync(here + "bf-desc.json", JSON.stringify(out));
-console.error(`link e${Object.keys(out.o.e).length} c${Object.keys(out.o.c).length} i${Object.keys(out.o.i).length}`);
-console.error(`enchant ${ne}/${ce} card ${nc}/${cc} item ${ni}/${ci}`, (fs.statSync(here + "bf-desc.json").size / 1e6).toFixed(2) + "MB");
+fs.writeFileSync(file, JSON.stringify(out));
+if (process.argv[5]) fs.writeFileSync(process.argv[5], log.join("\n") + "\n");
+for (const k of ["e", "c", "i"]) console.log(k, `同じ${stat[k][0]} 更新${stat[k][1]} 新規${stat[k][2]} 説明なし${stat[k][3]} リンク${Object.keys(out.o[k]).length}`);

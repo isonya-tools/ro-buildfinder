@@ -275,13 +275,13 @@ export const skills = [
 				var pow = 0;
 
 				// 基本倍率
-				pow = 1500 + 1500 * skillLv;
+				pow = 6750 + 750 * skillLv;
 
 				// SPL補正
-				pow += 30 * GetTotalSpecStatus(MIG_PARAM_ID_SPL);
+				pow += [0, 25, 28, 30, 33, 35][Math.min(skillLv, 5)] * GetTotalSpecStatus(MIG_PARAM_ID_SPL);
 
-				// ベースレベル補正
-				pow = Math.floor(pow * n_A_BaseLV / 100);
+				// ベースレベル補正（BaseLv/100 を先に割る。倍率×BaseLv を先に掛けると実測と1ずれる）
+				pow = Math.floor(pow * (n_A_BaseLV / 100));
 
 				return pow;
 			}
@@ -820,10 +820,11 @@ export const skills = [
 			this.genericFormula = true;
 		}),
 
-		/** (×)ファントムダガー */
+		/** ファントムダガー */
+		// 参照 https://siarodiary.blog.fc2.com/blog-entry-965.html
 		// SKILL_ID_PHANTOM_DAGGER
 		defineSkill(SKILL_ID_PHANTOM_DAGGER, function() {
-			this.name = "(×)ファントムダガー";
+			this.name = "ファントムダガー";
 			this.kana = "ファントムタカア";
 			this.maxLv = 5;
 			this.type = CSkillData.TYPE_ACTIVE | CSkillData.TYPE_PHYSICAL;

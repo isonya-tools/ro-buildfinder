@@ -1,7 +1,7 @@
 // RO BuildFinder: 計算処理の中で装備IDを直接見ている（データのSPに出てこない効果を持つ）装備・カードの一覧を作る
-// node ro4/m/buildfinder/tools-bf-hard.mjs > /tmp/bf-hard.json && mv /tmp/bf-hard.json ro4/m/buildfinder/bf-hard.json（probe を引き継ぐので直接リダイレクトしない）
-import fs from 'fs'; import path from 'path';
-const root = new URL('../../../engine', import.meta.url).pathname;
+// node ro4/m/buildfinder/tools-bf-hard.mjs > 別のファイル → bf-hard.json に置き換え（probe を引き継ぐので直接リダイレクトしない）
+import fs from 'fs'; import path from 'path'; import { fileURLToPath } from 'url';
+const root = fileURLToPath(new URL('../../../engine', import.meta.url));
 const I = {}, C = {};
 for (const l of fs.readFileSync(root + '/equip/item.dat.js', 'utf8').split('\n')) { const m = l.match(/^export const ((?:ITEM_ID|ITEM_SET_ID)_\w+) = (\d+);/); if (m) I[m[1]] = +m[2]; }
 for (const l of fs.readFileSync(root + '/equip/card.dat.js', 'utf8').split('\n')) { const m = l.match(/^export const ((?:CARD_ID|CARD_SET_ID)_\w+) = (\d+);/); if (m) C[m[1]] = +m[2]; }
@@ -19,7 +19,7 @@ const out = {};
 for (const k of Object.keys(CATS)) out[k] = { items: new Set(), cards: new Set() };
 for (const f of walk(root)) {
 	if (!f.endsWith('.js')) continue;
-	const cats = Object.keys(CATS).filter((k) => CATS[k].test(f));
+	const cats = Object.keys(CATS).filter((k) => CATS[k].test(f.replaceAll('\\', '/')));
 	if (!cats.length) continue;
 	const t = fs.readFileSync(f, 'utf8');
 	const it = new Set(), cd = new Set();

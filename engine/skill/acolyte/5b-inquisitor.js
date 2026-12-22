@@ -130,9 +130,9 @@ export const skills = [
 			this.Power = function(skillLv, charaData, option) {
 				let ratio = 0;
 				// 基本倍率
-				ratio = 2000 + 500 * skillLv;
+				ratio = [0, 4150, 4550, 4950, 5400, 5800][skillLv];
 				// POW補正
-				ratio += 15 * GetTotalSpecStatus(MIG_PARAM_ID_POW);
+				ratio += [0, 14, 15, 16, 18, 19][Math.min(skillLv, 5)] * GetTotalSpecStatus(MIG_PARAM_ID_POW);
 				// ベースレベル補正
 				return Math.floor(ratio * n_A_BaseLV / 100);
 			}
@@ -659,9 +659,9 @@ export const skills = [
 			this.Power = function(skillLv, charaData, option) {
 				let ratio = 0;
 				// 基本倍率
-				ratio = 2000 + 500 * skillLv;
+				ratio = [0, 4150, 4550, 4950, 5400, 5800][skillLv];
 				// 特性ステータス補正
-				ratio += 15 * GetTotalSpecStatus(MIG_PARAM_ID_POW);
+				ratio += [0, 14, 15, 16, 18, 19][Math.min(skillLv, 5)] * GetTotalSpecStatus(MIG_PARAM_ID_POW);
 				// ベースレベル補正
 				return Math.floor(ratio * n_A_BaseLV / 100);
 			}
@@ -711,9 +711,9 @@ export const skills = [
 			this.Power = function(skillLv, charaData, option) {
 				let ratio = 0;
 				// 基本倍率
-				ratio = 3500 + 1000 * skillLv;
+				ratio = [0, 11150, 11850, 12500, 13150, 13850, 14500, 15200, 15850, 16550, 17200][skillLv];
 				// POW補正
-				ratio += 45 * GetTotalSpecStatus(MIG_PARAM_ID_POW);
+				ratio += [0, 38, 40, 42, 44, 47, 49, 51, 53, 56, 58][Math.min(skillLv, 10)] * GetTotalSpecStatus(MIG_PARAM_ID_POW);
 				// ベースレベル補正
 				return Math.floor(ratio * n_A_BaseLV / 100);
 			}
@@ -830,18 +830,17 @@ export const skills = [
 				const state_bakuretsu_hado = UsedSkillSearch(SKILL_ID_BAKURETSU_HADO) > 0;
 				return state_bakuretsu_hado;
 			}
-			// Def無視設定は _SUB_ApplyMonsterDefence にある
 			this.Power = function(skillLv, charaData, option) {       // スキル倍率
 				let ratio = 0;
 				const state_enka_metsuma_shindan = option.GetOptionValue(0);
 				if (state_enka_metsuma_shindan === 1) {
-					ratio += 3150 + 750 * skillLv;
-					ratio += 23 * GetTotalSpecStatus(MIG_PARAM_ID_POW);	// Pow係数
+					ratio += [0, 12850, 14150, 15450, 16700, 18000][skillLv];
+					ratio += [0, 43, 47, 51, 56, 60][Math.min(skillLv, 5)] * GetTotalSpecStatus(MIG_PARAM_ID_POW);
 				} else {
-					ratio += 2400 + 600 * skillLv;
-					ratio += 18 * GetTotalSpecStatus(MIG_PARAM_ID_POW);	// Pow係数
+					ratio += [0, 10300, 11300, 12350, 13350, 14400][skillLv];
+					ratio += [0, 34, 38, 41, 45, 48][Math.min(skillLv, 5)] * GetTotalSpecStatus(MIG_PARAM_ID_POW);
 				}
-				return Math.floor(ratio * n_A_BaseLV / 100);
+				return Math.floor(ratio * (n_A_BaseLV / 100));	// BaseLv/100 を先に割る（実測。整数演算とは1の位がずれる）
 			}
 			this.CostFixed = function(skillLv, charaDataManger) {       // 消費SP
 				return 110;
@@ -873,23 +872,24 @@ export const skills = [
 			this.genericFormula = true;
 		}),
 
-		/** (×)第零撃：破天撃 */
+		/** 第零撃：破天撃 */
+		// 参照 https://siarodiary.blog.fc2.com/blog-entry-968.html
 		// SKILL_ID_DAIZEROGEKI_HATENGEKI
 		defineSkill(SKILL_ID_DAIZEROGEKI_HATENGEKI, function() {
-			this.name = "(×)第零撃：破天撃";
+			this.name = "第零撃：破天撃";
 			this.kana = "タイ０ケキ　ハテンケキ";
 			this.maxLv = 5;
 			this.type = CSkillData.TYPE_ACTIVE | CSkillData.TYPE_PHYSICAL;
 			this.range = CSkillData.RANGE_SHORT;
 			this.element = CSkillData.ELEMENT_VOID;
 			this.hitCount = function(skillLv, option, weapon) {
-				// 第二章：審判者状態は2回連続攻撃になる
-				return (option.GetOptionValue(0) === 1) ? 2 : 1;
+				// 攻撃オプション「状態」の順: 第一章：信念の力 / 第二章：審判者 / 最終章：滅魔の炎
+				return [3, 4, 4][option.GetOptionValue(0)];
 			}
 			this.Power = function(skillLv, charaData, option) {       // スキル倍率
 				let ratio = 0;
-				ratio += 6000 + 1500 * skillLv;
-				ratio += 45 * GetTotalSpecStatus(MIG_PARAM_ID_POW);
+				ratio += [0, 6450, 7300, 8150, 9050, 9900][skillLv];
+				ratio += [0, 21, 24, 27, 30, 33][Math.min(skillLv, 5)] * GetTotalSpecStatus(MIG_PARAM_ID_POW);
 				return Math.floor(ratio * n_A_BaseLV / 100);
 			}
 			this.CostFixed = function(skillLv, charaDataManger) {       // 消費SP

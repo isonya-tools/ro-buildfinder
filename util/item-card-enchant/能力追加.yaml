@@ -1,25 +1,13 @@
 patch_list:
-- card_name: 潜在解放(インペリアルガードXVII)
-  set_with:
-  - {card_name: 豪傑}
-  desc: '[オーバースラッシュ][シールドシューティング][レイディアントスピア][インペリアルクロス][シールドスラム]使用時、一定確率でAP回復量 + 10'
-- card_name: 潜在解放(ウィンドホークXIX)
-  set_with:
-  - {card_name: 豪傑}
-  desc: '[クレッシブボルト][フラグメントボルト]使用時、一定確率でAP回復量 + 10'
-- card_name: 潜在解放(カーディナルXIV)
-  set_with:
-  - {card_name: 豪傑}
-  desc: '[ペティティオ][プニティオ]使用時、一定確率でAP回復量 + 10'
-- card_name: 潜在解放(カーディナルXIX)
-  set_with:
-  - {card_name: 真理の解放}
-  desc: '[アルビトリウム]、[フレーメン]、[ディヴィヌスフロス]、[レックスエクスピアトリクス]使用時、一定確率でAP回復量 + 10'
-- card_name: 潜在解放(バイオロXVIII)
-  set_with:
-  - {card_name: 豪傑}
-  desc: '[メイヘミックソーンズ][ランパントヴァイン]使用時、一定確率でAP回復量 + 10'
-- card_name: 潜在解放(ハイパーノービスXX)
-  set_with:
-  - {card_name: 豪傑}
-  desc: '[ダブルボウリングバッシュ][メガソニックブロー][ハイマグナムブレイク]使用時、一定確率でAP回復量 + 10'
+  - card_name: 潜在解放(マイスターIV)
+    set_with: [{card_name: 豪傑}]
+    capabilities:
+      - {name: 再使用待機時間減少, skills: ["スパークブラスター", "トリプルレーザー", "エナジーキャノネード", "攻撃装置有効化", "オーバードライブプロトコル"], value: 100}
+  - card_name: 潜在解放(マイスターIX)
+    set_with: [{card_name: 豪傑}]
+    capabilities:
+      - {name: 再使用待機時間減少, skills: ["トリプルレーザー", "エナジーキャノネード", "オーバードライブプロトコル"], value: 100}
+  - card_name: 潜在解放(マイスターXIV)
+    set_with: [{card_name: 豪傑}]
+    capabilities:
+      - {name: 再使用待機時間減少, skills: ["スパークブラスター", "攻撃装置有効化", "オーバードライブプロトコル"], value: 100}
