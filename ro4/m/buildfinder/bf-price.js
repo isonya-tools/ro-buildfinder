@@ -23,6 +23,12 @@ export async function loadPrices() {
 			? await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream("gzip"))).text()
 			: new TextDecoder().decode(buf);
 		const data = JSON.parse(text);
+		// v2: アイテムDB(取引トラッカー)と同じ共通データから作った形。行 [精錬, [カード・エンチャ名...], 中央値, 件数, 月数] を内部形式に直す
+		if (data.v === 2) {
+			for (const [oid, rows] of Object.entries(data.g || {})) {
+				data.g[oid] = rows.map((r) => [r[0], ...r[1].slice(0, 4), ...Array(Math.max(0, 4 - r[1].length)).fill(null), r[2], r[3], r[4], r[1]]);
+			}
+		}
 		const byName = new Map();
 		for (const [oid, it] of Object.entries(data.items || {})) {
 			const base = it.k === "c" ? "c:" + cardNorm(it.n) : norm(it.n);
@@ -70,7 +76,7 @@ export function priceOfFactory(prices) {
 			for (const c of cands(itemName(id), id)) {
 				for (const row of c.rows) {
 					if ((Number(row[0]) || 0) < refine) continue;
-					const have = row.slice(1, 5).map(cardNorm);
+					const have = (row[8] || row.slice(1, 5)).map(cardNorm);
 					const ok = need.every((n) => { const i = have.indexOf(n); if (i < 0) return false; have[i] = null; return true; });
 					if (ok && (v == null || row[5] < v)) { v = row[5]; w = isWeak(row[6], row[7]); }
 				}
