@@ -326,7 +326,7 @@ export function DispData(selectedCardKind, cardDataArray) {
 			suffix = card_prefix.get_suffix(prefix_index);
 		}
 		if (condition) {
-			hit = cardDataArray[idx][CARD_DATA_INDEX_NAME].includes(condition);
+			hit = (window.roNameHit || ((n, q) => n.includes(q)))(cardDataArray[idx][CARD_DATA_INDEX_NAME], condition);
 			hit = hit || prefix.includes(condition) || suffix.includes(condition);
 			tmp = document.createElement("span");
 			CItemInfoManager.RebuildInfoTableSubCardDetail(tmp, cardId, false);

@@ -23,7 +23,7 @@ import { MOB_CONF_DEBUF_ID_JACK_FROST_NOVA, MOB_CONF_DEBUF_ID_TOXIN_OF_MANDARA, 
 import {
          SKILL_ID_ABYSS_SLAYER, SKILL_ID_ARUGUTUS_VITA, SKILL_ID_ATTACK_STANCE,
          SKILL_ID_CHUZITSUNA_SHINNEN, SKILL_ID_CLIMAX_HURRICANE_STATE,
-         SKILL_ID_CONPETENTIA, SKILL_ID_DOKUGAKU_MADOGAKU, SKILL_ID_DOKUGAKU_SENTOGAKU,
+         SKILL_ID_COMPETENTIA, SKILL_ID_DOKUGAKU_MADOGAKU, SKILL_ID_DOKUGAKU_SENTOGAKU,
          SKILL_ID_DONKI_HON_SHUREN, SKILL_ID_FIDOS_ANIMUS, SKILL_ID_GOFU_SHUREN,
          SKILL_ID_GUARD_STANCE, SKILL_ID_HIDDEN_CARD, SKILL_ID_HOLY_SHIELD,
          SKILL_ID_HYOHO_SHUREN, SKILL_ID_INTENSIVE_AIM, SKILL_ID_KENKONA_SHINNEN,
@@ -822,11 +822,7 @@ export function GetPAtk() {
 	value += g_objCharaConfCustomSpecStatus.GetConf(CCharaConfCustomSpecStatus.CONF_ID_P_ATK_PLUS)
 	// 「インペリアルガード」スキル「アタックスタンス」による効果
 	if ((sklLv = UsedSkillSearch(SKILL_ID_ATTACK_STANCE)) > 0) {
-
-		// 盾装備時限定
-		if (n_A_Equip[EQUIP_REGION_ID_SHIELD] != ITEM_ID_NOEQUIP_SHIELD) {
-			value += [0, 1, 3, 5, 10, 15][sklLv];
-		}
+		value += [0, 1, 3, 5, 10, 15][sklLv];
 	}
 	// 「アビスチェイサー」スキル「アビススレイヤー」による効果
 	if ((sklLv = UsedSkillSearch(SKILL_ID_ABYSS_SLAYER)) > 0) {
@@ -852,8 +848,8 @@ export function GetPAtk() {
 		value += (1 * Math.min(5, sklLv)) + (2 * Math.min(5, Math.max(0, sklLv - 5)));
 	}
 	// 四次職支援「コンペテンティア」による効果
-	// SKILL_ID_CONPETENTIA
-	if ((bufLv = g_confDataYozi[CCharaConfYozi.CONF_ID_CONPETENTIA]) > 0) {
+	// SKILL_ID_COMPETENTIA
+	if ((bufLv = g_confDataYozi[CCharaConfYozi.CONF_ID_COMPETENTIA]) > 0) {
 		value += 20 + 2 * bufLv;
 	}
 	// 四次職支援「プロンテラマーチ」による効果
@@ -949,11 +945,7 @@ export function GetSMatk() {
 
 	// 「インペリアルガード」スキル「アタックスタンス」による効果
 	if ((sklLv = UsedSkillSearch(SKILL_ID_ATTACK_STANCE)) > 0) {
-
-		// 盾装備時限定
-		if (n_A_Equip[EQUIP_REGION_ID_SHIELD] != ITEM_ID_NOEQUIP_SHIELD) {
-			value += [0, 1, 3, 5, 10, 15][sklLv];
-		}
+		value += [0, 1, 3, 5, 10, 15][sklLv];
 	}
 
 	// 「アビスチェイサー」スキル「アビススレイヤー」による効果
@@ -990,8 +982,8 @@ export function GetSMatk() {
 	}
 
 	// 四次職支援「コンペテンティア」による効果
-	// SKILL_ID_CONPETENTIA
-	if ((bufLv = g_confDataYozi[CCharaConfYozi.CONF_ID_CONPETENTIA]) > 0) {
+	// SKILL_ID_COMPETENTIA
+	if ((bufLv = g_confDataYozi[CCharaConfYozi.CONF_ID_COMPETENTIA]) > 0) {
 		value += 20 + 2 * bufLv;
 	}
 
@@ -1193,8 +1185,9 @@ export function GetMobRes(mobData) {
 	// 割合減少効果
 	// -------------------------------------
 	let ratio = 0;
-	// アイテム特性による効果（とりあえず全種族だけ対応）
+	// アイテム特性による効果（全種族＋対象モンスターの種族別）
 	ratio += n_tok[ITEM_SP_IGNORE_RES_RACE_ALL];
+	ratio += n_tok[ITEM_SP_IGNORE_RES_RACE_SOLID + mobData[MONSTER_DATA_INDEX_RACE]];
 	// 四次職支援「アルグトゥステルム」による効果
 	if ((bufLv = g_confDataYozi[CCharaConfYozi.CONF_ID_ARUGUTUS_TERUM]) > 0) {
 		ratio += 5 * bufLv;
@@ -1232,8 +1225,9 @@ export function GetMobMres(mobData) {
 	// Mres無視効果
 	ignore = 0;
 
-	// アイテム特性による効果（とりあえず全種族だけ対応）
+	// アイテム特性による効果（全種族＋対象モンスターの種族別）
 	ignore += n_tok[ITEM_SP_IGNORE_MRES_RACE_ALL];
+	ignore += n_tok[ITEM_SP_IGNORE_MRES_RACE_SOLID + mobData[MONSTER_DATA_INDEX_RACE]];
 
 	// 四次職支援「アルグトゥスヴィタ」による効果
 	// SKILL_ID_ARUGUTUS_VITA
@@ -1823,7 +1817,21 @@ export function ApplySpecModify(spid, spVal) {
 
 		// 四次職支援「天地神霊」による効果
 		if ((bufLv = g_confDataYozi[CCharaConfYozi.CONF_ID_TENCHI_SHINRE]) > 0) {
-			spVal += 10 + bufLv;
+			arrayWork = [
+				ITEM_SP_MAGICAL_DAMAGE_UP_ELM_VANITY,
+				ITEM_SP_MAGICAL_DAMAGE_UP_ELM_WATER,
+				ITEM_SP_MAGICAL_DAMAGE_UP_ELM_EARTH,
+				ITEM_SP_MAGICAL_DAMAGE_UP_ELM_FIRE,
+				ITEM_SP_MAGICAL_DAMAGE_UP_ELM_WIND,
+				ITEM_SP_MAGICAL_DAMAGE_UP_ELM_POISON,
+				ITEM_SP_MAGICAL_DAMAGE_UP_ELM_HOLY,
+				ITEM_SP_MAGICAL_DAMAGE_UP_ELM_DARK,
+				ITEM_SP_MAGICAL_DAMAGE_UP_ELM_PSYCO,
+				ITEM_SP_MAGICAL_DAMAGE_UP_ELM_UNDEAD
+			];
+			if (arrayWork.indexOf(spid) >= 0) {
+				spVal += 10 + bufLv;
+			}
 		}
 
 		// 「ハイパーノービス」スキル「ジャックフロストノヴァ」によるデバフ効果
@@ -2029,7 +2037,7 @@ import {
 } from "../const/EnumItemKind.js";
 import {
     ITEM_SP_ASPD_PLUS, ITEM_SP_ATK_PLUS, ITEM_SP_CRITICAL_DAMAGE_UP, ITEM_SP_CRI_PLUS, ITEM_SP_C_RATE_PLUS, ITEM_SP_DEF_PLUS,
-    ITEM_SP_FLEE_PLUS, ITEM_SP_HIT_PLUS, ITEM_SP_H_PLUS_PLUS, ITEM_SP_IGNORE_MRES_RACE_ALL, ITEM_SP_IGNORE_RES_RACE_ALL, ITEM_SP_LONGRANGE_DAMAGE_UP,
+    ITEM_SP_FLEE_PLUS, ITEM_SP_HIT_PLUS, ITEM_SP_H_PLUS_PLUS, ITEM_SP_IGNORE_MRES_RACE_ALL, ITEM_SP_IGNORE_MRES_RACE_SOLID, ITEM_SP_IGNORE_RES_RACE_ALL, ITEM_SP_IGNORE_RES_RACE_SOLID, ITEM_SP_LONGRANGE_DAMAGE_UP,
     ITEM_SP_MAGICAL_DAMAGE_UP_ELM_DARK, ITEM_SP_MAGICAL_DAMAGE_UP_ELM_EARTH, ITEM_SP_MAGICAL_DAMAGE_UP_ELM_FIRE, ITEM_SP_MAGICAL_DAMAGE_UP_ELM_HOLY, ITEM_SP_MAGICAL_DAMAGE_UP_ELM_POISON, ITEM_SP_MAGICAL_DAMAGE_UP_ELM_PSYCO,
     ITEM_SP_MAGICAL_DAMAGE_UP_ELM_UNDEAD, ITEM_SP_MAGICAL_DAMAGE_UP_ELM_VANITY, ITEM_SP_MAGICAL_DAMAGE_UP_ELM_WATER, ITEM_SP_MAGICAL_DAMAGE_UP_ELM_WIND, ITEM_SP_MAGICAL_DAMAGE_UP_MONSTER_ELM_DARK, ITEM_SP_MAGICAL_DAMAGE_UP_MONSTER_ELM_EARTH,
     ITEM_SP_MAGICAL_DAMAGE_UP_MONSTER_ELM_FIRE, ITEM_SP_MAGICAL_DAMAGE_UP_MONSTER_ELM_HOLY, ITEM_SP_MAGICAL_DAMAGE_UP_MONSTER_ELM_POISON, ITEM_SP_MAGICAL_DAMAGE_UP_MONSTER_ELM_PSYCO, ITEM_SP_MAGICAL_DAMAGE_UP_MONSTER_ELM_UNDEAD, ITEM_SP_MAGICAL_DAMAGE_UP_MONSTER_ELM_VANITY,
@@ -2049,7 +2057,7 @@ import {
     MIG_PARAM_ID_CON, MIG_PARAM_ID_CRT, MIG_PARAM_ID_POW, MIG_PARAM_ID_SPL, MIG_PARAM_ID_STA, MIG_PARAM_ID_WIS,
     MIG_PARAM_ID_STR, MIG_PARAM_ID_AGI, MIG_PARAM_ID_VIT, MIG_PARAM_ID_INT, MIG_PARAM_ID_DEX, MIG_PARAM_ID_LUK,
 } from "../const/EnumMigItemParamId.js";
-import { MONSTER_DATA_INDEX_MRES, MONSTER_DATA_INDEX_RES } from "../const/EnumMonsterDataIndex.js";
+import { MONSTER_DATA_INDEX_MRES, MONSTER_DATA_INDEX_RACE, MONSTER_DATA_INDEX_RES } from "../const/EnumMonsterDataIndex.js";
 __registerHmjobFunctions({
 	ApplySpecModify, GetTotalPureBasicStatus, GetTotalSpecStatus, GetBasicStatusBonus, GetStatusPointRemain,
 	GetPureStatus, GetSpecStatusBonus, GetPAtk, GetSMatk, GetCRate, GetRes, GetMres, GetHPlus, GetTStatusPoint,

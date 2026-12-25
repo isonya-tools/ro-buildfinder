@@ -76,6 +76,7 @@ export const skills = [
 		// ----------------------------------------------------------------
 		// 影一閃
 		// ----------------------------------------------------------------
+		// 参照 https://siarodiary.blog.fc2.com/blog-entry-997.html
 		// SKILL_ID_KAGE_ISSEN
 		defineSkill(SKILL_ID_KAGE_ISSEN, function() {
 			this.name = "影一閃";
@@ -90,9 +91,9 @@ export const skills = [
 				// 影の舞の習得Lv
 				const kage_no_mai_lv = Math.max(LearnedSkillSearch(SKILL_ID_KAGE_NO_MAI), option.GetOptionValue(0));
 				// ダメージ倍率
-				ratio = 2500 + 100 * skillLv;				// 基礎倍率
-				ratio += 5 * skillLv * kage_no_mai_lv;	// TODO: 2026-10-03 係数未調査
-				ratio += 5 * GetTotalSpecStatus(MIG_PARAM_ID_POW);	// TODO: 2026-10-03 係数未調査
+				ratio = 3100 + 100 * skillLv;				// 基礎倍率
+				ratio += 21 * skillLv * kage_no_mai_lv;
+				ratio += 5 * GetTotalSpecStatus(MIG_PARAM_ID_POW);
 				return Math.floor(ratio * n_A_BaseLV / 100);		// BaseLv補正
 			}
 			this.CostFixed = function(skillLv, charaDataManger) {       // 消費SP
@@ -674,7 +675,7 @@ export const skills = [
 				let ratio = 0;
 				if (parentSkillId == undefined) {
 					// 初撃
-					ratio = 27000;
+					ratio = 30000;
 				} else {
 					// 追撃 
 					ratio = 17000;
@@ -1113,7 +1114,7 @@ export const skills = [
 		}),
 
 		/** 影激流 */
-		// 参照 https://siarodiary.blog.fc2.com/blog-entry-957.html
+		// 参照 https://siarodiary.blog.fc2.com/blog-entry-996.html
 		// SKILL_ID_KAGE_GEKIRYU
 		defineSkill(SKILL_ID_KAGE_GEKIRYU, function() {
 			this.name = "影激流";
@@ -1127,13 +1128,13 @@ export const skills = [
 				const kage_no_mai_lv = Math.max(LearnedSkillSearch(SKILL_ID_KAGE_NO_MAI), UsedSkillSearch(SKILL_ID_KAGE_NO_MAI));
 				// 影満ち状態の場合はより大きなダメージを与える
 				if (UsedSkillSearch(SKILL_ID_KAGE_MICHI) > 0) {
-					ratio += 1000 + 600 * skillLv;
-					ratio += 35 * GetTotalSpecStatus(MIG_PARAM_ID_POW);
+					ratio += [0, 4850, 5150, 5400, 5700, 6000, 6250, 6550, 6850, 7100, 7400][skillLv];
+					ratio += [0, 25, 26, 28, 29, 31, 32, 34, 35, 37, 38][Math.min(skillLv, 10)] * GetTotalSpecStatus(MIG_PARAM_ID_POW);
 				} else {
-					ratio += 800 + 480 * skillLv;
-					ratio += 28 * GetTotalSpecStatus(MIG_PARAM_ID_POW);
+					ratio += [0, 4400, 4650, 4950, 5250, 5500, 5800, 6050, 6350, 6600, 6900][skillLv];
+					ratio += (14 + Math.min(skillLv, 10)) * GetTotalSpecStatus(MIG_PARAM_ID_POW);
 				}
-				ratio += 350 * kage_no_mai_lv;
+				ratio += 370 * kage_no_mai_lv;
 				return Math.floor(ratio * n_A_BaseLV / 100);
 			}
 			this.CostFixed = function(skillLv, charaDataManger) {       // 消費SP
