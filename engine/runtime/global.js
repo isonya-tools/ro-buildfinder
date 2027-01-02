@@ -4,7 +4,9 @@ import { CMigConstDataManager } from "../data/CMigConstDataManager.js";
 import { HtmlGetObjectCheckedById, MallocArray, DivideDigits3 } from "./util.js";
 import { n_B_TAISEI } from "../monster/mobconfplayer.js";
 import { g_dataManagerMobConfInput } from "../monster/CMobConfInput.js";
-import { RegisterGetCharaConfNizi } from "../bridge/chara-conf-bridge.js";
+import {
+    RegisterGetCharaConfIchizi, RegisterGetCharaConfNizi, RegisterGetCharaConfSanzi, RegisterGetCharaConfYozi
+} from "../bridge/chara-conf-bridge.js";
 // === END AUTO-GENERATED IMPORTS ===
 "use strict";
 
@@ -67,12 +69,6 @@ export let costDownForDisp = 0;
 // TODO: 移行不完全（先行移植）
 /** 定義済みデータマネージャ */
 export let g_constDataManager = new CMigConstDataManager();
-
-// TODO: 
-/** キャラクターデータ保持形式移行実験 */
-export let g_charaData = {
-	cardCategoryMap: new Map()
-};
 
 // 性能カスタマイズ ステータス関連
 export const CUSTOM_CONF_STATUS_LIMIT = 30;
@@ -171,4 +167,7 @@ export function set_g_objCharaConfCustomStatus(v) { g_objCharaConfCustomStatus =
 // chara-conf-bridge.js 経由でのアクセスを登録する（skill-search-bridge.js と同じ理由。
 // engine/skill/*.js から本ファイルを直接 import すると CSkillManager.js 経由の
 // 循環 import で TDZ を踏むため、依存ゼロのブリッジ越しに公開する）。
+RegisterGetCharaConfIchizi((confId) => g_confDataIchizi[confId]);
 RegisterGetCharaConfNizi((confId) => g_confDataNizi[confId]);
+RegisterGetCharaConfSanzi((confId) => g_confDataSanzi[confId]);
+RegisterGetCharaConfYozi((confId) => g_confDataYozi[confId]);

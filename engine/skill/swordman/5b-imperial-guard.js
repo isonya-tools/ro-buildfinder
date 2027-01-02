@@ -565,13 +565,13 @@ export const skills = [
 				const state_grand_judgement = Math.max(UsedSkillSearch(SKILL_ID_GRAND_JUDGEMENT_STATE), option.GetOptionValue(0)) === 1;
 				const yari_katate_shuren_lv = Math.max(UsedSkillSearch(SKILL_ID_YARI_KATATE_KEN_SHUREN), LearnedSkillSearch(SKILL_ID_YARI_KATATE_KEN_SHUREN));
 				if (state_grand_judgement) {
-					ratio += 1200 + 450 * skillLv;
-					ratio += 32 * GetTotalSpecStatus(MIG_PARAM_ID_POW);	// Pow係数
+					ratio += [0, 5250, 5550, 5850, 6150, 6450, 6750, 7100, 7400, 7700, 8000][skillLv];
+					ratio += [0, 26, 28, 29, 31, 32, 34, 35, 37, 38, 40][Math.min(skillLv, 10)] * GetTotalSpecStatus(MIG_PARAM_ID_POW);
 				} else {
-					ratio += -100 + 400 * skillLv;
-					ratio += 26 * GetTotalSpecStatus(MIG_PARAM_ID_POW);	// Pow係数
+					ratio += [0, 4750, 5050, 5350, 5650, 5950, 6300, 6600, 6900, 7200, 7500][skillLv];
+					ratio += [0, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25][Math.min(skillLv, 10)] * GetTotalSpecStatus(MIG_PARAM_ID_POW);
 				}
-				ratio += 390 * yari_katate_shuren_lv; // 修練係数
+				ratio += 400 * yari_katate_shuren_lv;
 				return Math.floor(ratio * n_A_BaseLV / 100);
 			}
 			this.CostFixed = function(skillLv, charaDataManger) {       // 消費SP
@@ -665,6 +665,7 @@ export const skills = [
 		}),
 
 		/** インペリアルプレッシャー */
+		// 参照 https://siarodiary.blog.fc2.com/blog-entry-973.html
 		// SKILL_ID_IMPERIAL_PRESSURE
 		defineSkill(SKILL_ID_IMPERIAL_PRESSURE, function() {
 			this.name = "インペリアルプレッシャー";
@@ -685,8 +686,8 @@ export const skills = [
 				let ratio = 0;
 				const yari_katate_shuren_lv = Math.max(UsedSkillSearch(SKILL_ID_YARI_KATATE_KEN_SHUREN), LearnedSkillSearch(SKILL_ID_YARI_KATATE_KEN_SHUREN));
 				ratio += 1100 * skillLv;
-				ratio += 30 * GetTotalSpecStatus(MIG_PARAM_ID_SPL);	// TODO: 2026-10-03 係数未調査
-				ratio += 450 * yari_katate_shuren_lv;	// TODO: 2026-10-03 係数未調査
+				ratio += 35 * GetTotalSpecStatus(MIG_PARAM_ID_SPL);
+				ratio += 500 * yari_katate_shuren_lv;
 				return Math.floor(ratio * n_A_BaseLV / 100);
 			}
 			this.CostFixed = function(skillLv, charaDataManger) {       // 消費SP

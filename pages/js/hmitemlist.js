@@ -122,7 +122,7 @@ export function getItemList(itemlist, seachword) {
 	var enchId = 0;
 	var enchData = null;
 	// 名前で一致するものを先に検索する
-	let retList = itemlist.filter((item) => String(item[ITEM_DATA_INDEX_NAME]).includes(seachword));
+	let retList = itemlist.filter((item) => (window.roNameHit || ((n, q) => String(n).includes(q)))(item[ITEM_DATA_INDEX_NAME], seachword));
 	// アイテムSPとエンチャで検索する
 	for ( idxData = 0; idxData < itemlist.length; idxData++ ) {
 		// アイテムSP検索

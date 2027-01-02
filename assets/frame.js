@@ -68,15 +68,15 @@ fetch(new URL('./date.json', import.meta.url))
       <nav class="menu">
         <ul>
 		  <li class="menu-header"><span>Main</span></li>
-		  <li class="menu-item"><span class="menu-title"><a href="${NAV_URL.calcx}">計算機</a></span></li>
-      <!--<li class="menu-item"><span class="menu-title"><a href="${NAV_URL.melonfes}">メロン素材検索</a></span></li>-->
-      <li class="menu-item"><span class="menu-title"><a href="${NAV_URL.itemlist}">アイテム一覧</a></span></li>
-		  <li class="menu-item"><span class="menu-title"><a href="${NAV_URL.cardlist}">カード一覧</a></span></li>
-		  <li class="menu-item"><span class="menu-title"><a href="${NAV_URL.petlist}">ペット一覧</a></span></li>
-		  <li class="menu-item"><span class="menu-title"><a href="${NAV_URL.monsterlist}">モンスター一覧</a></span></li>
-		  <li class="menu-item"><span class="menu-title"><a href="${NAV_URL.exp}">経験値テーブル</a></span></li>
-		  <li class="menu-item"><span class="menu-title"><a href="${NAV_URL.jobb}">JOBボーナス表</a></span></li>
-		  <li class="menu-item"><span class="menu-title"><a href="${NAV_URL.element}">属性表</a></span></li>
+		  <li class="menu-item"><span class="menu-title"><a href="${NAV_URL.calcx}" target="_blank" rel="noopener">計算機</a></span></li>
+      <!--<li class="menu-item"><span class="menu-title"><a href="${NAV_URL.melonfes}" target="_blank" rel="noopener">メロン素材検索</a></span></li>-->
+      <li class="menu-item"><span class="menu-title"><a href="${NAV_URL.itemlist}" target="_blank" rel="noopener">アイテム一覧</a></span></li>
+		  <li class="menu-item"><span class="menu-title"><a href="${NAV_URL.cardlist}" target="_blank" rel="noopener">カード一覧</a></span></li>
+		  <li class="menu-item"><span class="menu-title"><a href="${NAV_URL.petlist}" target="_blank" rel="noopener">ペット一覧</a></span></li>
+		  <li class="menu-item"><span class="menu-title"><a href="${NAV_URL.monsterlist}" target="_blank" rel="noopener">モンスター一覧</a></span></li>
+		  <li class="menu-item"><span class="menu-title"><a href="${NAV_URL.exp}" target="_blank" rel="noopener">経験値テーブル</a></span></li>
+		  <li class="menu-item"><span class="menu-title"><a href="${NAV_URL.jobb}" target="_blank" rel="noopener">JOBボーナス表</a></span></li>
+		  <li class="menu-item"><span class="menu-title"><a href="${NAV_URL.element}" target="_blank" rel="noopener">属性表</a></span></li>
 
 		  <li class="menu-header"><span>Information</span></li>
           <li class="menu-item"><span class="menu-title"><a href="https://github.com/roratorio-hub/ratorio/wiki/introduction" target="_blank">サイト紹介・使い方</a></span></li>
@@ -89,11 +89,11 @@ fetch(new URL('./date.json', import.meta.url))
           )</span></li>
 
 		  <li class="menu-header" style="padding-top: 10px"><span>Contact Us</span></li>
-		      <li class="menu-item"><span class="menu-title"><a href="${formurl}">Googleフォーム</a></span></li>
-          <li class="menu-item"><span class="menu-title"><a href="https://discord.gg/wcKE7PkQ9x">Discord</a></span></li>
+		      <li class="menu-item"><span class="menu-title"><a href="${formurl}" target="_blank" rel="noopener">Googleフォーム</a></span></li>
+          <li class="menu-item"><span class="menu-title"><a href="https://discord.gg/wcKE7PkQ9x" target="_blank" rel="noopener">Discord</a></span></li>
 
 		  <li class="menu-header" style="padding-top: 10px"><span>Link</span></li>
-          <li class="menu-item"><span class="menu-title"><a href="http://roratorio.2-d.jp/ro/">ROラトリオ</a></span></li>
+          <li class="menu-item"><span class="menu-title"><a href="http://roratorio.2-d.jp/ro/" target="_blank" rel="noopener">ROラトリオ</a></span></li>
 
 		  <li class="menu-header" style="padding-top: 20px"><span>Updated</span></li>
           <li class="menu-item"><span class="menu-title">${last_updated}</span></li>
